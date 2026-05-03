@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S_K AI | ADVANCED DATA SYSTEM</title>
+    <style>
+        /* --- iOS & Apple Fonts Setup --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            margin: 0;
+            padding: 0;
+            background: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1472') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 0;
+        }
+
+        /* --- Glassmorphism Framework --- */
+        .glass {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 35px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.4);
+            color: white;
+            padding: 40px;
+            z-index: 10;
+            width: 95%;
+            max-width: 500px;
+            display: none; 
+            animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .glass.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- UI Components --- */
+        h1 { font-weight: 800; font-size: 26px; margin-bottom: 5px; text-align: center; letter-spacing: -0.5px; }
+        p.subtitle { text-align: center; font-size: 13px; opacity: 0.6; margin-bottom: 30px; }
+
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; margin-bottom: 8px; color: #38bdf8; }
+
+        input {
+            width: 100%; padding: 14px 18px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; color: white;
+            font-size: 16px; outline: none; transition: 0.3s; box-sizing: border-box;
+        }
+
+        input:focus { border-color: #38bdf8; background: rgba(255,255,255,0.12); box-shadow: 0 0 15px rgba(56, 189, 248, 0.2); }
+
+        /* --- Buttons Styling --- */
+        .btn {
+            width: 100%; padding: 16px; border: none; border-radius: 18px; font-weight: 700;
+            font-size: 16px; cursor: pointer; transition: 0.4s; margin-top: 12px;
+            display: block; text-align: center; text-decoration: none;
+        }
+
+        .btn-primary { background: #1f6e8c; color: white; box-shadow: 0 8px 20px rgba(31, 110, 140, 0.4); }
+        .btn-primary:hover { transform: translateY(-3px); background: #2884a7; }
+
+        .btn-red { background: #e11d48; color: white; box-shadow: 0 8px 20px rgba(225, 29, 72, 0.4); }
+        .btn-red:hover { background: #be123c; transform: translateY(-3px); }
+
+        .btn-grey { background: #4b5563; color: white; box-shadow: 0 8px 20px rgba(75, 85, 99, 0.4); }
+        .btn-grey:hover { background: #374151; transform: translateY(-3px); }
+
+        /* --- Results Panel --- */
+        .data-card {
+            background: rgba(0, 0, 0, 0.3); border-radius: 20px; padding: 20px; margin-top: 25px;
+            border-right: 4px solid #38bdf8; display: none; text-align: right;
+        }
+
+        .data-line { margin-bottom: 12px; font-size: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px; }
+        .data-line i { color: #38bdf8; font-style: normal; font-weight: 700; display: block; font-size: 11px; margin-bottom: 2px; text-align: left; }
+
+        .carrier-wrapper { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 5px; }
+        .carrier-logo { width: 35px; height: 35px; object-fit: contain; border-radius: 5px; }
+
+        .badge { background: #38bdf8; color: #000; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; vertical-align: middle; margin-left: 5px; }
+
+        #loader { display: none; margin-bottom: 15px; }
+        .progress-container { width: 100%; height: 4px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+        .progress-bar { width: 0%; height: 100%; background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+        .loader-text { font-size: 11px; color: #38bdf8; text-align: center; margin-top: 5px; font-family: monospace; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" class="glass active">
+        <h1>S_K<span class="badge">DATA</span></h1>
+        <p class="subtitle">Authorization Required to Access Neural Database</p>
+        <div class="input-group">
+            <label>Username</label>
+            <input type="text" id="user-in" placeholder="Enter operator ID">
+        </div>
+        <div class="input-group">
+            <label>Access Key</label>
+            <input type="password" id="pass-in" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" onclick="showScreen('search-screen')">Authorize Access</button>
+        <button class="btn btn-grey" onclick="alert('System Diagnostic Initiated...')">System Diagnostic</button>
+    </div>
+
+    <div id="search-screen" class="glass">
+        <h1>DATABASE SEARCH</h1>
+        <p class="subtitle">Neural Network Data Extraction Module #8821</p>
+        
+        <div class="input-group">
+            <label>Target Phone Number</label>
+            <input type="number" id="phone-search" placeholder="01xxxxxxxxx">
+        </div>
+
+        <div id="loader">
+            <div class="progress-container"><div class="progress-bar" id="p-bar"></div></div>
+            <p class="loader-text">Synchronizing with carrier satellites...</p>
+        </div>
+        
+        <button class="btn btn-primary" id="run-btn" onclick="analyzePhone()">Obtain Target Data</button>
+        
+        <div id="result-box" class="data-card">
+            <div class="data-line"><i>Full Name (Extracted)</i><span id="res-name"></span></div>
+            <div class="data-line"><i>National ID (Verified)</i><span id="res-id" style="letter-spacing: 1px;"></span></div>
+            <div class="data-line"><i>Birth Date</i><span id="res-birth"></span></div>
+            <div class="data-line"><i>Geographical Address</i><span id="res-address"></span></div>
+            <div class="data-line"><i>Professional Job</i><span id="res-job"></span></div>
+            
+            <div class="data-line">
+                <i>Carrier Provider</i>
+                <div class="carrier-wrapper">
+                    <span id="res-carrier"></span>
+                    <img id="res-logo" src="" class="carrier-logo" style="display:none;">
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-grey" onclick="showScreen('control-screen')" style="margin-top: 30px;">Open Control Panel</button>
+        <button class="btn btn-red" onclick="showScreen('login-screen')">Logout & Secure</button>
+    </div>
+
+    <div id="control-screen" class="glass">
+        <h1>OPERATOR CONTROL</h1>
+        <p class="subtitle">System Logs & Local Cache Management</p>
+        
+        <div class="input-group">
+            <label>Operator Status</label>
+            <div style="background: rgba(0,255,0,0.1); padding: 12px; border-radius: 12px; font-size: 14px; color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.2);">
+                ● Encryption Active & Synchronized
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Recent Extractions (Cache)</label>
+            <div id="cache-list" style="max-height: 180px; overflow-y: auto; font-size: 12px; opacity: 0.8; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 10px;">
+                No data in system memory.
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="showScreen('search-screen')">Return to Database</button>
+        <button class="btn btn-red" onclick="location.reload()">Terminate Session</button>
+    </div>
+
+    <script>
+        // داتابيز وهمية للأسماء والعناوين
+        const d_names = ["أحمد محمد عبد اللطيف السيد", "محمود إبراهيم السعيد جاد", "ياسر كمال الدين حسن الشريف", "مصطفى زكي مراد الرفاعي", "عبد الله جابر المنشاوي علي", "خالد سيد عبد العال الحفناوي", "سامح عبد التواب جودة العدلي", "نادر فوزي السعيد القناوي", "إيهاب جلال مبروك الشيخ", "عمرو صبحي عبد الخالق"];
+        const d_addresses = ["القاهرة - الزاوية الحمراء - شارع الشركات", "الإسكندرية - سيدي بشر - ميامي شارع 45", "الجيزة - الدقي - ميدان فيني شارع التحرير", "الغربية - طنطا - شارع البحر برج الياسمين", "الدقهلية - المنصورة - حي الجامعة المشاية", "الشرقية - الزقازيق - شارع المدارس"];
+        const d_jobs = ["محاسب مالي معتمد", "مهندس مدني استشاري", "محامي استئناف عالي", "صاحب أعمال حرة", "فني اتصالات سلكية", "مدرس أول لغة عربية", "مدير قطاع مبيعات"];
+        
+        // روابط اللوجوهات التي قدمتها
+        const carrierData = {
+            "010": { name: "فودافون مصر", logo: "https://f.top4top.io/p_377516tfo1.png" },
+            "012": { name: "أورانج مصر", logo: "https://h.top4top.io/p_3775qjwkl3.png" },
+            "011": { name: "اتصالات مصر", logo: "https://g.top4top.io/p_3775412vx2.png" },
+            "015": { name: "وي مصر", logo: "https://e.top4top.io/p_37750oqo80.png" }
+        };
+
+        const systemStorage = JSON.parse(localStorage.getItem('sk_cache')) || [];
+
+        function showScreen(id) {
+            document.querySelectorAll('.glass').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'control-screen') updateControl();
+        }
+
+        function analyzePhone() {
+            const phone = document.getElementById('phone-search').value;
+            if (phone.length < 11) {
+                alert("Invalid Number! Please enter a valid 11-digit phone number.");
+                return;
+            }
+
+            // إعدادات الواجهة عند التحميل
+            document.getElementById('run-btn').style.display = 'none';
+            document.getElementById('result-box').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+            
+            let progress = 0;
+            const bar = document.getElementById('p-bar');
+            
+            const timer = setInterval(() => {
+                progress += 4;
+                bar.style.width = progress + "%";
+                if(progress >= 100) {
+                    clearInterval(timer);
+                    finalizeExtraction(phone);
+                }
+            }, 80);
+        }
+
+        function finalizeExtraction(phone) {
+            // توليد بيانات بناءً على رقم التليفون لضمان ثباتها لنفس الرقم
+            let hash = 0;
+            for (let i = 0; i < phone.length; i++) hash = ((hash << 5) - hash) + phone.charCodeAt(i);
+            const seed = Math.abs(hash);
+            
+            const name = d_names[seed % d_names.length];
+            const address = d_addresses[seed % d_addresses.length];
+            const job = d_jobs[seed % d_jobs.length];
+            
+            // تحديد الشبكة بناءً على أول 3 أرقام
+            const prefix = phone.substring(0, 3);
+            let carrierName = "شبكة غير معروفة";
+            let carrierLogo = "";
+
+            if (carrierData[prefix]) {
+                carrierName = carrierData[prefix].name;
+                carrierLogo = carrierData[prefix].logo;
+            }
+
+            // منطق الرقم القومي
+            const year = 1975 + (seed % 35);
+            const month = (seed % 12) + 1;
+            const day = (seed % 28) + 1;
+            const century = year < 2000 ? "2" : "3";
+            const nationalId = century + year.toString().slice(-2) + month.toString().padStart(2, '0') + day.toString().padStart(2, '0') + "01" + (1000 + (seed % 8000)) + "1";
+
+            // عرض النتائج في الواجهة
+            document.getElementById('res-name').innerText = name;
+            document.getElementById('res-id').innerText = nationalId;
+            document.getElementById('res-birth').innerText = day + "/" + month + "/" + year;
+            document.getElementById('res-address').innerText = address;
+            document.getElementById('res-job').innerText = job;
+            document.getElementById('res-carrier').innerText = carrierName;
+
+            const logoImg = document.getElementById('res-logo');
+            if(carrierLogo) {
+                logoImg.src = carrierLogo;
+                logoImg.style.display = 'block';
+            } else {
+                logoImg.style.display = 'none';
+            }
+
+            // إخفاء التحميل وإظهار النتائج
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('run-btn').style.display = 'block';
+            document.getElementById('result-box').style.display = 'block';
+
+            // حفظ في السجل المحلي
+            const record = { phone, name, time: new Date().toLocaleTimeString() };
+            systemStorage.unshift(record);
+            localStorage.setItem('sk_cache', JSON.stringify(systemStorage.slice(0, 10)));
+        }
+
+        function updateControl() {
+            const list = document.getElementById('cache-list');
+            if (systemStorage.length === 0) {
+                list.innerHTML = "No recent records found.";
+                return;
+            }
+            list.innerHTML = systemStorage.map(item => 
+                `<div style="margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:6px; text-align:left;">
+                    <span style="color:#38bdf8;">[${item.time}]</span> <b>${item.phone}</b><br>
+                    <span style="opacity:0.7;">Owner: ${item.name}</span>
+                </div>`
+            ).join('');
+        }
+    </script>
+</body>
+</html>
